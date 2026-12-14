@@ -3,7 +3,10 @@
 
 package main
 
-import "math"
+import (
+	"math"
+	"sync"
+)
 
 // Fill in your details: plain ASCII, no spaces (for example "Anna", "Berzina", "221RDB123").
 const (
@@ -115,16 +118,33 @@ func MergeAll(chunks [][]int) []int {
 
 // SortChunks calls sortFn on every chunk, each in its own goroutine,
 // and returns only after all of them have finished.                   (grade 8)
+//
+// AI (ChatGPT): prompt "Teach me how goroutines work in Go using a practical example. I need to sort each chunk of a slice concurrently using one goroutine per chunk. Explain sync.WaitGroup, Add(), Done(), Wait(), and why we need to wait for every goroutine before continuing. Use simple code and explain every important line."
+// Link: https://chatgpt.com/share/6b203ac8-efb0-83ed-951c-1335d5d06831
+// Used ChatGPT to understand spawning one goroutine per chunk and waiting with sync.WaitGroup.
 func SortChunks(chunks [][]int, sortFn func([]int)) {
-	// TODO
+	var wg sync.WaitGroup
+	for _, chunk := range chunks {
+		wg.Add(1)
+		go func(c []int) {
+			defer wg.Done()
+			sortFn(c)
+		}(chunk)
+	}
+	wg.Wait()
 }
 
 // ConcurrentSort returns a new sorted slice with the numbers from nums,
 // using ChunkCount, SplitChunks, SortChunks (with SortChunk) and MergeAll.
 // nums itself must not change.                                        (grade 9)
 func ConcurrentSort(nums []int) []int {
-	// TODO
-	return nil
+	numsCopy := make([]int, len(nums))
+	copy(numsCopy, nums)
+
+	k := ChunkCount(len(numsCopy))
+	chunks := SplitChunks(numsCopy, k)
+	SortChunks(chunks, SortChunk)
+	return MergeAll(chunks)
 }
 
 // ParseNumbers reads one integer per line from text. Blank lines are
