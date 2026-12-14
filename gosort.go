@@ -62,15 +62,55 @@ func SplitChunks(nums []int, k int) [][]int {
 }
 
 // MergeTwo merges two sorted slices into one new sorted slice.        (grade 6)
+//
+// AI (ChatGPT): prompt "Explain how to merge two already sorted integer slices into one sorted slice in Go. Teach me the two-pointer approach step by step. Make sure the original slices are not modified. Use a simple example and beginner-friendly code."
+// Link: https://chatgpt.com/share/6b203ac8-efb0-83ed-951c-1335d5d06831
+// Used ChatGPT to understand the two-pointer merge algorithm without mutating inputs.
 func MergeTwo(a, b []int) []int {
-	// TODO
-	return nil
+	result := make([]int, 0, len(a)+len(b))
+	i, j := 0, 0
+	for i < len(a) && j < len(b) {
+		if a[i] <= b[j] {
+			result = append(result, a[i])
+			i++
+		} else {
+			result = append(result, b[j])
+			j++
+		}
+	}
+	result = append(result, a[i:]...)
+	result = append(result, b[j:]...)
+	return result
 }
 
 // MergeAll merges any number of sorted chunks into one sorted slice.  (grade 7)
+//
+// AI (ChatGPT): prompt "Help me understand how to merge multiple sorted slices into one sorted slice in Go. Explain how to reuse the MergeTwo() function, handle empty chunks, and handle cases where there are no chunks. Show a simple implementation."
+// Link: https://chatgpt.com/share/6b203ac8-efb0-83ed-951c-1335d5d06831
+// Used ChatGPT to understand reusing MergeTwo and handling empty/zero chunks; implemented pairwise merging below for efficiency on large inputs.
 func MergeAll(chunks [][]int) []int {
-	// TODO
-	return nil
+	if len(chunks) == 0 {
+		return []int{}
+	}
+	if len(chunks) == 1 {
+		out := make([]int, len(chunks[0]))
+		copy(out, chunks[0])
+		return out
+	}
+
+	current := chunks
+	for len(current) > 1 {
+		next := make([][]int, 0, (len(current)+1)/2)
+		for i := 0; i < len(current); i += 2 {
+			if i+1 < len(current) {
+				next = append(next, MergeTwo(current[i], current[i+1]))
+			} else {
+				next = append(next, current[i])
+			}
+		}
+		current = next
+	}
+	return current[0]
 }
 
 // SortChunks calls sortFn on every chunk, each in its own goroutine,
