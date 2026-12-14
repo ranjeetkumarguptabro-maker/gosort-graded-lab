@@ -1,4 +1,4 @@
-// RanjeetKumar Gupta 251ADB005
+// Ranjeet Kumar Gupta 251ADB005
 // Resources used: ChatGPT (https://chatgpt.com/share/6b203ac8-efb0-83ed-951c-1335d5d06831), Tour of Go (https://go.dev/tour), Effective Go (https://go.dev/doc/effective_go), Go stdlib docs (math, sync, strings, strconv, fmt)
 // Reference links consulted to understand Go concepts and standard library functions:
 //   https://go.dev/tour/moretypes/7 (Slices)
