@@ -1,5 +1,18 @@
 // RanjeetKumar Gupta 251ADB005
-// Resources used: ChatGPT (https://chatgpt.com/share/6b203ac8-efb0-83ed-951c-1335d5d06831) for understanding concepts, Tour of Go (https://go.dev/tour), Go standard library docs (https://pkg.go.dev/std)
+// Resources used: ChatGPT (https://chatgpt.com/share/6b203ac8-efb0-83ed-951c-1335d5d06831), Tour of Go (https://go.dev/tour), Effective Go (https://go.dev/doc/effective_go), Go stdlib docs (math, sync, strings, strconv, fmt)
+// Reference links consulted to understand Go concepts and standard library functions:
+//   https://go.dev/tour/moretypes/7 (Slices)
+//   https://go.dev/tour/moretypes/8 (Slices are like references to arrays)
+//   https://go.dev/tour/moretypes/15 (Appending to a slice)
+//   https://go.dev/tour/concurrency/1 (Goroutines)
+//   https://go.dev/doc/effective_go (Effective Go)
+//   https://pkg.go.dev/math (math.Sqrt, math.Ceil)
+//   https://pkg.go.dev/sync (sync.WaitGroup)
+//   https://pkg.go.dev/strings (strings.Split, strings.TrimSpace)
+//   https://pkg.go.dev/strconv (strconv.Atoi)
+//   https://pkg.go.dev/fmt (fmt.Errorf)
+// I used ChatGPT and the official Go documentation above as references to understand
+// the assignment concepts, slice handling, goroutine synchronization, and error formatting.
 
 package main
 
@@ -24,9 +37,10 @@ const (
 // ChunkCount returns how many chunks n numbers are split into:
 // ceil(sqrt(n)), but never fewer than 4.                              (grade 4)
 //
+// References: https://pkg.go.dev/math
 // AI (ChatGPT): prompt "Explain how to implement the ChunkCount() function in Go. I am a beginner, so explain how to calculate the ceiling of the square root of a number and why the minimum number of chunks must be 4. Show a simple implementation and a few examples."
 // Link: https://chatgpt.com/share/6b203ac8-efb0-83ed-951c-1335d5d06831
-// Used ChatGPT to understand math.Ceil(math.Sqrt(float64(n))) and the minimum bound of 4.
+// Took reference from the math package docs and ChatGPT to understand ceil(sqrt(n)) and the minimum of 4 chunks.
 func ChunkCount(n int) int {
 	if n <= 16 {
 		return 4
@@ -41,9 +55,10 @@ func ChunkCount(n int) int {
 // SplitChunks splits nums into exactly k chunks, keeping the original order.
 // Chunk sizes differ by at most 1, and the larger chunks come first.  (grade 5)
 //
+// References: https://go.dev/tour/moretypes/7 , https://go.dev/doc/effective_go
 // AI (ChatGPT): prompt "Teach me how to split a slice of integers into a given number of chunks in Go. Explain how to distribute elements evenly, why larger chunks should come first, and how to handle empty chunks. Show beginner-friendly code and examples."
 // Link: https://chatgpt.com/share/6b203ac8-efb0-83ed-951c-1335d5d06831
-// Used ChatGPT to understand distributing n/k elements with the first n%k chunks getting one extra element.
+// Took reference from Tour of Go and ChatGPT to understand distributing n/k elements with the first n%k chunks getting one extra element.
 func SplitChunks(nums []int, k int) [][]int {
 	if k <= 0 {
 		return nil
@@ -69,9 +84,10 @@ func SplitChunks(nums []int, k int) [][]int {
 
 // MergeTwo merges two sorted slices into one new sorted slice.        (grade 6)
 //
+// References: https://go.dev/tour/moretypes/15
 // AI (ChatGPT): prompt "Explain how to merge two already sorted integer slices into one sorted slice in Go. Teach me the two-pointer approach step by step. Make sure the original slices are not modified. Use a simple example and beginner-friendly code."
 // Link: https://chatgpt.com/share/6b203ac8-efb0-83ed-951c-1335d5d06831
-// Used ChatGPT to understand the two-pointer merge algorithm without mutating inputs.
+// Took reference from Tour of Go (append) and ChatGPT to understand the two-pointer merge without modifying inputs.
 func MergeTwo(a, b []int) []int {
 	result := make([]int, 0, len(a)+len(b))
 	i, j := 0, 0
@@ -91,9 +107,10 @@ func MergeTwo(a, b []int) []int {
 
 // MergeAll merges any number of sorted chunks into one sorted slice.  (grade 7)
 //
+// References: https://go.dev/doc/effective_go
 // AI (ChatGPT): prompt "Help me understand how to merge multiple sorted slices into one sorted slice in Go. Explain how to reuse the MergeTwo() function, handle empty chunks, and handle cases where there are no chunks. Show a simple implementation."
 // Link: https://chatgpt.com/share/6b203ac8-efb0-83ed-951c-1335d5d06831
-// Used ChatGPT to understand reusing MergeTwo and handling empty/zero chunks; implemented pairwise merging below for efficiency on large inputs.
+// Took reference from Effective Go and ChatGPT to understand reusing MergeTwo and handling empty/zero chunks; implemented pairwise merging below.
 func MergeAll(chunks [][]int) []int {
 	if len(chunks) == 0 {
 		return []int{}
@@ -122,9 +139,10 @@ func MergeAll(chunks [][]int) []int {
 // SortChunks calls sortFn on every chunk, each in its own goroutine,
 // and returns only after all of them have finished.                   (grade 8)
 //
+// References: https://go.dev/tour/concurrency/1 , https://pkg.go.dev/sync
 // AI (ChatGPT): prompt "Teach me how goroutines work in Go using a practical example. I need to sort each chunk of a slice concurrently using one goroutine per chunk. Explain sync.WaitGroup, Add(), Done(), Wait(), and why we need to wait for every goroutine before continuing. Use simple code and explain every important line."
 // Link: https://chatgpt.com/share/6b203ac8-efb0-83ed-951c-1335d5d06831
-// Used ChatGPT to understand spawning one goroutine per chunk and waiting with sync.WaitGroup.
+// Took reference from Go concurrency docs, pkg.go.dev/sync, and ChatGPT to understand goroutines and sync.WaitGroup.
 func SortChunks(chunks [][]int, sortFn func([]int)) {
 	var wg sync.WaitGroup
 	for _, chunk := range chunks {
@@ -140,6 +158,9 @@ func SortChunks(chunks [][]int, sortFn func([]int)) {
 // ConcurrentSort returns a new sorted slice with the numbers from nums,
 // using ChunkCount, SplitChunks, SortChunks (with SortChunk) and MergeAll.
 // nums itself must not change.                                        (grade 9)
+//
+// References: https://go.dev/tour/moretypes/8 , https://pkg.go.dev/builtin#copy
+// Took reference from Tour of Go (slices share underlying arrays) to understand copying nums first so the caller's slice stays unchanged.
 func ConcurrentSort(nums []int) []int {
 	numsCopy := make([]int, len(nums))
 	copy(numsCopy, nums)
@@ -152,6 +173,9 @@ func ConcurrentSort(nums []int) []int {
 
 // ParseNumbers reads one integer per line from text. Blank lines are
 // skipped. An invalid line returns an error that names its line number. (grade 10)
+//
+// References: https://pkg.go.dev/strings , https://pkg.go.dev/strconv , https://pkg.go.dev/fmt
+// Took reference from Go standard library docs to understand strings.Split, strings.TrimSpace, strconv.Atoi, and fmt.Errorf.
 func ParseNumbers(text string) ([]int, error) {
 	lines := strings.Split(text, "\n")
 	var nums []int
